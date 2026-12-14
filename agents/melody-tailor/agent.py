@@ -25,8 +25,7 @@ TTL = 30 * 60
 LIMIT = 512
 REPLY_SECONDS = 15
 HELP = ('I score short videos with original instrumental phrases. Try “30s Christmas '
-        'road trip, warm intro, lively middle, fade out”. Then tell me what to keep. '
-        '也可以用中文描述画面、时长和氛围。')
+        'road trip, warm intro, lively middle, fade out”. Then tell me what to keep.')
 
 
 def compose(text, previous):

@@ -5,7 +5,7 @@
 
 A video editor has a 20-second winter travel cut. The director likes the first two phrases but wants more lift after the cut. The agent chooses original phrases, arranges the transitions, and renders a stereo WAV. A follow-up can change just the second half. The conversation is the control surface.
 
-**Release status**  Private prototype. Agentverse address, public source URL and ASI:One demo are pending approval and independent testing. There is no claim that ASI:One currently shows an audio player. Keep the existing Open build unchanged until the live test is complete.
+Run the [standalone agent](https://github.com/s546126/MelodyTailor) locally to try both takes. The signed test below uses a local storage fixture. It does not require a live Agentverse account.
 
 ## Run the signed local test
 
@@ -29,19 +29,18 @@ For a custom brief, use the simple local runner. It prints local file URLs.
 
 ```sh
 python demo.py "20s warm winter video" "Keep the first two phrases and make the second half brighter" "Download take 1"
-python demo.py "20秒冬日旅行视频，温暖开场" "保留前两句，后半段更欢快" "下载第1版"
 ```
 
 ## Conversation contract
 
 * Request one 10–60 second duration, in whole seconds, with a scene or mood. The default is 20 seconds. The rule-based Node tool searches paths through a 20-phrase original library, scoring energy, transitions, repeated motifs and the final cadence. English and Chinese briefs are supported. No remote music API, vocals or uploaded songs.
 * Use the same sender and session. The 20-second cue has four two-bar phrases. Locking two and changing the back half keeps the opening notes, rhythm, tempo and PCM. A longer half edit locks every phrase before halfway. A ten-second cue has only two phrases, so lock just the first.
-* In the same session, ask for `Download take 1`, `下载第2版` or `resend WAV`. This returns the existing resource without rendering or uploading. Up to four versions of the current cue are retrievable for 30 minutes each. A fresh brief starts a new sequence. A restart, explicit session end or 30 minutes without a new take clears editing context. State is in memory, limited to 512 sessions and 512 replay entries, pruned on access. Duplicate IDs replay the cached response without running the composer. On reset or end only the acknowledgement remains for old IDs.
+* In the same session, ask for `Download take 1`, `Download take 2` or `resend WAV`. This returns the existing resource without rendering or uploading. Up to four versions of the current cue are retrievable for 30 minutes each. A fresh brief starts a new sequence. A restart, explicit session end or 30 minutes without a new take clears editing context. State is in memory, limited to 512 sessions and 512 replay entries, pruned on access. Duplicate IDs replay the cached response without running the composer. On reset or end only the acknowledgement remains for old IDs.
 * A single worker serializes composition. Only generated audio is uploaded. Each resource includes a filename, byte count, digest and MIME type. Agentverse Storage is asked to grant only the requesting agent read access for the lifetime of the asset (one hour). Session cleanup cannot revoke assets already delivered to a recipient. The chat service processes the messages. No plaintext prompt or WAV is retained by the composer. Do not supply sensitive information.
 
-## Publish only after owner approval
+## Run your own Agentverse instance
 
-1. Review the minimal source export, including the two engine files, and obtain permission for a new public repository. Do not publish the private monorepo or Git history. To produce the allowlisted ZIP from either root, run `python3 agents/melody-tailor/package.py /tmp/MelodyTailor-Agent.zip` with a fresh output path. Inspect its contents.
+1. Use the standalone repository. To build a source archive, run `python3 agents/melody-tailor/package.py /tmp/MelodyTailor-Agent.zip` from the repository root. Choose a fresh output path.
 2. Use a dedicated [Agentverse](https://agentverse.ai/) project and a host running both runtimes. Configure a durable random `MELODY_AGENT_SEED` and storage-capable `AGENTVERSE_API_KEY` in the host's secret manager. Set strict storage/hosting limits. Do not paste secrets into chat, a public README, or a shell command. Confirm all public registration and potential charges before starting.
 3. In the agent directory start `python agent.py` with `MELODY_INSPECTOR=1` only for initial local onboarding. Open the local inspector URL printed by the SDK. Choose **Connect → Mailbox**. Confirm Agentverse shows the mailbox online, the ACP manifest and the correct agent identity. Do not fund a wallet or change network automatically if registration reports a funds problem. Disable the inspector after setup. Follow the [official ACP guide](https://innovationlab.fetch.ai/resources/docs/examples/chat-protocol/asi-compatible-uagents).
 4. In **Agent Profile** use the name MelodyTailor, a unique handle, the two badges from AGENT.md and the use case “original instrumental WAVs for short videos with precise second-half revisions”. Record the verified public address, profile link and approved source URL here. Use **Chat with Agent** for a first smoke test. Then independently search for the agent in [ASI:One](https://asi1.ai/) from a separate tester account. A direct link alone does not prove search discovery.
