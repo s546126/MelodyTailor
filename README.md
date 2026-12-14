@@ -1,0 +1,82 @@
+# MelodyTailor · Two messages, two original WAV takes
+
+![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
+![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
+
+A video editor has a 20-second winter travel cut. The director likes the first two phrases but wants more lift after the cut. The agent chooses original phrases, arranges the transitions, and renders a stereo WAV. A follow-up can change just the second half. The conversation is the control surface.
+
+**Release status**  Private prototype. Agentverse address, public source URL and ASI:One demo are pending approval and independent testing. There is no claim that ASI:One currently shows an audio player. Keep the existing Open build unchanged until the live test is complete.
+
+## Run the signed local test
+
+Use Python 3.12 and Node.js 22.12 or newer. From the root of the standalone source bundle:
+
+```sh
+cd agents/melody-tailor
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+node --test --test-concurrency=1 compose.test.mjs
+python -m unittest -v
+python wire_demo.py --out received
+```
+
+Choose a new output directory on each run. Compare the two WAVs around 0:10. Each is 20.0 seconds, 2,560,044 bytes, 32 kHz, two channels, 16-bit PCM. All samples before 0:10 must match, then the arrangement must change. The separate web studio can use a release tail and normalizes its full mix. Its samples are not the reference for this test.
+
+The acceptance runner creates fresh identities and signs messages and acknowledgements in both directions. It enters the Fetch SDK ASGI `/submit` handler in process, including signature verification and dispatch to the registered ACP callback. A local context connects the two sides. The real SDK storage client uses HTTP against a temporary loopback fixture that checks the granted identity's signed attestation. The test checks SHA-256, WAV size, denial to another identity, re-download, duplicate delivery, and simulated expiry. No mailbox registration, external audio upload, public address or keys are needed. Agentverse Storage, discovery and ASI:One rendering still need live acceptance.
+
+For a custom brief, use the simple local runner. It prints local file URLs.
+
+```sh
+python demo.py "20s warm winter video" "Keep the first two phrases and make the second half brighter" "Download take 1"
+python demo.py "20秒冬日旅行视频，温暖开场" "保留前两句，后半段更欢快" "下载第1版"
+```
+
+## Conversation contract
+
+* Request one 10–60 second duration, in whole seconds, with a scene or mood. The default is 20 seconds. The rule-based Node tool searches paths through a 20-phrase original library, scoring energy, transitions, repeated motifs and the final cadence. English and Chinese briefs are supported. No remote music API, vocals or uploaded songs.
+* Use the same sender and session. The 20-second cue has four two-bar phrases. Locking two and changing the back half keeps the opening notes, rhythm, tempo and PCM. A longer half edit locks every phrase before halfway. A ten-second cue has only two phrases, so lock just the first.
+* In the same session, ask for `Download take 1`, `下载第2版` or `resend WAV`. This returns the existing resource without rendering or uploading. Up to four versions of the current cue are retrievable for 30 minutes each. A fresh brief starts a new sequence. A restart, explicit session end or 30 minutes without a new take clears editing context. State is in memory, limited to 512 sessions and 512 replay entries, pruned on access. Duplicate IDs replay the cached response without running the composer. On reset or end only the acknowledgement remains for old IDs.
+* A single worker serializes composition. Only generated audio is uploaded. Each resource includes a filename, byte count, digest and MIME type. Agentverse Storage is asked to grant only the requesting agent read access for the lifetime of the asset (one hour). Session cleanup cannot revoke assets already delivered to a recipient. The chat service processes the messages. No plaintext prompt or WAV is retained by the composer. Do not supply sensitive information.
+
+## Publish only after owner approval
+
+1. Review the minimal source export, including the two engine files, and obtain permission for a new public repository. Do not publish the private monorepo or Git history. To produce the allowlisted ZIP from either root, run `python3 agents/melody-tailor/package.py /tmp/MelodyTailor-Agent.zip` with a fresh output path. Inspect its contents.
+2. Use a dedicated [Agentverse](https://agentverse.ai/) project and a host running both runtimes. Configure a durable random `MELODY_AGENT_SEED` and storage-capable `AGENTVERSE_API_KEY` in the host's secret manager. Set strict storage/hosting limits. Do not paste secrets into chat, a public README, or a shell command. Confirm all public registration and potential charges before starting.
+3. In the agent directory start `python agent.py` with `MELODY_INSPECTOR=1` only for initial local onboarding. Open the local inspector URL printed by the SDK. Choose **Connect → Mailbox**. Confirm Agentverse shows the mailbox online, the ACP manifest and the correct agent identity. Do not fund a wallet or change network automatically if registration reports a funds problem. Disable the inspector after setup. Follow the [official ACP guide](https://innovationlab.fetch.ai/resources/docs/examples/chat-protocol/asi-compatible-uagents).
+4. In **Agent Profile** use the name MelodyTailor, a unique handle, the two badges from AGENT.md and the use case “original instrumental WAVs for short videos with precise second-half revisions”. Record the verified public address, profile link and approved source URL here. Use **Chat with Agent** for a first smoke test. Then independently search for the agent in [ASI:One](https://asi1.ai/) from a separate tester account. A direct link alone does not prove search discovery.
+5. Type the prompts below in the same chat. Check that both attachments can be opened or downloaded with no separate application frontend. Download both and compare the PCM as in the local run. A printed URI, an inaccessible resource, or an external webpage alone is insufficient evidence. Record any client limitations, 60-second upload performance, permission denial and real expiry. Do not claim native playback without seeing it.
+6. For the recording, show discovery, the first brief, two versions, the unchanged first ten seconds and a re-download. Follow the [Merry Shipmas Fetch.ai Hackpack](https://innovationlab.fetch.ai/events/hackathons/merry-shipmas-2026-a-christmas-hackathon-by-nerdconf-x-fetch-ai/hackpack) for the relevant regional submission agent. No submission, challenge switch or registration is automated here.
+
+## Copy into one ASI:One conversation
+
+```text
+20s warm winter video
+Keep the first two phrases and make the second half brighter
+Download take 1
+```
+
+## Merry Shipmas acceptance
+
+The [challenge checklist](https://app.merryshipmas.com/ms/challenges) calls for a real job under 20 seconds. The local acceptance runner times each signed request up to the verified download. Its loopback timings exclude marketplace discovery, ASI:One, public storage and mailbox latency. The handler budgets 15 seconds from receipt for queueing and composition, leaving room for delivery. An SDK upload already underway may finish after timeout and expire at the store. A timeout message never qualifies as a successful job.
+
+For a **live** test, start a clean ASI:One conversation as a different user. Search by name and confirm the verified profile address, then try the direct link `https://asi1.ai/ai/<handle>`. Send the three lines above one at a time. Record elapsed time per job from Send until a usable attachment appears, excluding user think time. Download the exact two WAVs from that conversation and check them offline:
+
+```sh
+python wire_demo.py --verify first.wav revised.wav
+```
+
+This checks duration, sample format, the unchanged first two phrases, and the changed second half for the 20-second example. Also listen to both and verify that re-downloading take 1 returns the first file. Use a clean demo chat without personal information. Public chat access does not guarantee access to recipient-restricted audio. Show the actual download or playback in the recording.
+
+### Optional event counter
+
+The [organizer's Fetch starter](https://github.com/nerdconf/shipmas-starter/tree/main/fetch-agent) specifies signed text turns and a project-specific HMAC. Our local implementation in `fetch_users_ping.py` is off by default. Only enable it on the event instance after approval, checking the project in **Connect your app**, and disclosing counting to users. Supply the event-issued `MS_PROJECT_ID` and `MS_INGEST_KEY` through the server secret manager and set `MELODY_SHIPMAS=1`. Never reuse another project's key. The slug alone does not establish the event's project ID.
+
+Only a new signed, non-empty text turn qualifies. Control-only messages, unsupported attachments and cached retransmissions are skipped. Per-turn counts include text requests for a prior file. The organizer deduplicates users by a project-specific pseudonym derived from the signed sender. No prompt, address, session, asset ID or audio goes to the counter. The key stays in the HTTPS authentication header. The sender may identify a gateway rather than one person. Check a real returning user and a second distinct user in the event dashboard before relying on the count. Never invent identities or send synthetic traffic to a live counter. Tests use a mocked transport and the offline runners omit the counter entirely.
+
+### Before changing the challenge
+
+* Keep the current project. Record its public link, tester URL, version history, feedback given/received, linked changes and selected Power-Ups. Verify those again after any approved switch. Do not assume that feedback transfers. The event requires two reviews given, two received and one shipped improvement linked to feedback.
+* In Merry Shipmas, verify the Agentverse profile URL and resolved `agent1q…` address. Supply the direct ASI:One agent link, the one-line first prompt, a timed real interaction and the event counter. Check the challenge-specific form when accessible. Disclose the existing web studio and original phrase engine as the starting point.
+* The [Fetch submission instructions](https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit?usp=sharing) also ask for team details, a write-up, demo video, public repository, Agentverse profiles and an ASI:One shared conversation. The shared demo conversation and direct agent link serve different purposes. Confirm the correct region with the organizer before any submission.
+* The source allowlist consists of two README copies, the agent profile, Python runner, counter, local demos, tests, packaging script, dependency pins, ignore rules, Node composer and renderer, and the two original music engine files. No accounts, history, personal data, keys, user messages, recordings, or unrelated apps belong in it.
