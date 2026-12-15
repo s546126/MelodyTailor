@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Play and tailor an original 20-second instrumental cue in the browser. Keep the opening, brighten the second half, and download a WAV.">
+  <meta name="theme-color" content="#141a17">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
+  <title>MelodyTailor · play a 20-second cue</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#preview">Skip to the cue</a>
+  <div class="desk">
+    <div class="wrap">
+      <p id="boot" class="boot" role="status">Loading the phrase engine…</p>
+      <header class="top">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#1f4d40"/>
+            <path d="M11 23V9l12-2v14" fill="none" stroke="#f4efe4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9.5" cy="23" r="2.6" fill="#e7b15a"/>
+            <circle cx="21.5" cy="21" r="2.6" fill="#e7b15a"/>
+          </svg>
+          <div>
+            <p class="eyebrow">Original cues for short videos</p>
+            <h1>MelodyTailor</h1>
+          </div>
+        </div>
+        <p class="lede">Press play to hear a 20-second winter cue. Then keep that opening and brighten the second half. The WAV stays on this device.</p>
+        <ol class="steps" id="steps">
+          <li data-step="hear" class="is-current"><span>1</span> Play</li>
+          <li data-step="tailor"><span>2</span> Tailor</li>
+          <li data-step="save"><span>3</span> Save</li>
+        </ol>
+      </header>
+
+      <div class="layout">
+        <section class="sheet score" id="preview" aria-busy="false">
+          <div class="transport">
+            <button type="button" class="play" id="play" aria-pressed="false">Play the winter cue</button>
+            <p class="clock" id="clock" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="total">0:20</span></p>
+            <button type="button" class="ghost" id="download">Download WAV</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Press play to hear a 20-second winter cue.</p>
+          <p id="caption" class="caption">A 20-second winter cue is ready to preview. First snow, Paper, Corner, and Embers are the opening arrangement.</p>
+          <div class="wave-wrap" id="wave-wrap">
+            <canvas id="wave" aria-hidden="true"></canvas>
+          </div>
+          <label class="scrub-label" for="scrub">Position</label>
+          <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-valuetext="0:00 of 0:20">
+          <div class="rail" id="phrases" aria-label="Phrases">
+            <p class="empty-phrases">Four phrases line up here as soon as the mix is planned.</p>
+          </div>
+        </section>
+
+        <section class="sheet panel" aria-label="Customize">
+          <p id="form-error" class="banner" role="alert" hidden></p>
+          <h2>Scene</h2>
+          <div class="chips" id="scenes" role="group" aria-label="Scene">
+            <button type="button" class="chip" data-scene="winter" aria-pressed="true">Winter <small>Snow, letters, embers</small></button>
+            <button type="button" class="chip" data-scene="travel" aria-pressed="false">Travel <small>Open road at daybreak</small></button>
+            <button type="button" class="chip" data-scene="home" aria-pressed="false">Home <small>Dusk on the porch</small></button>
+            <button type="button" class="chip" data-scene="ocean" aria-pressed="false">Ocean <small>Tide and a quiet bay</small></button>
+            <button type="button" class="chip" data-scene="night" aria-pressed="false">Night <small>Stars and a soft landing</small></button>
+          </div>
+
+          <h2>Length</h2>
+          <div class="chips" id="lengths" role="group" aria-label="Length">
+            <button type="button" class="chip" data-seconds="10" aria-pressed="false">10s</button>
+            <button type="button" class="chip" data-seconds="20" aria-pressed="true">20s</button>
+            <button type="button" class="chip" data-seconds="30" aria-pressed="false">30s</button>
+            <button type="button" class="chip" data-seconds="45" aria-pressed="false">45s</button>
+            <button type="button" class="chip" data-seconds="60" aria-pressed="false">60s</button>
+          </div>
+          <label class="exact" for="seconds">Exact seconds
+            <input id="seconds" inputmode="numeric" min="10" max="60" step="1" value="20" autocomplete="off" aria-describedby="form-error">
+          </label>
+
+          <h2>Tailor this cue</h2>
+          <div class="stack" id="edits">
+            <button type="button" class="follow is-next" data-follow="brighten">Brighten the second half <small>Keep the opening and lift the back half</small></button>
+            <button type="button" class="follow" data-follow="soften">Soften the second half <small>Return the back half to a warmer color</small></button>
+            <button type="button" class="follow" data-follow="ending">Change the ending <small>Keep every phrase before the last</small></button>
+          </div>
+
+          <h2>Or describe it</h2>
+          <label class="brief" for="draft">Brief</label>
+          <textarea id="draft" maxlength="800" rows="3" autocomplete="off" spellcheck="true" placeholder="Try “30s Christmas road trip, warm intro, lively middle, fade out”" aria-describedby="form-error"></textarea>
+          <p class="count" id="count">0 / 600</p>
+          <button type="button" class="compose" id="compose">Compose this brief</button>
+
+          <h2>Takes</h2>
+          <p id="preview-note" class="note" hidden></p>
+          <ul class="takes" id="takes">
+            <li class="empty">Takes land here. The latest four stay available to replay and download.</li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="colophon">
+        <p>Generated in your browser from MelodyTailor’s original phrase library. No account and no upload. A 20-second cue is the same stereo 32 kHz WAV the chat agent attaches.</p>
+      </footer>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript>
+    <p class="boot is-error">MelodyTailor needs JavaScript to mix and play a cue in this browser.</p>
+  </noscript>
+  <script src="./boot.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

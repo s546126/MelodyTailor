@@ -1,0 +1,13 @@
+{
+  "name": "melodytailor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node studio/serve.mjs",
+    "test": "node --test --test-concurrency=1 agents/melody-tailor/compose.test.mjs studio/session.test.mjs",
+    "build": "node studio/check.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
