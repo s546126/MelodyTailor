@@ -5,6 +5,8 @@
 
 A video editor has a 20-second winter travel cut. The director likes the first two phrases but wants more lift after the cut. The agent chooses original phrases, arranges the transitions, and renders a stereo WAV. A follow-up can change just the second half. The conversation is the control surface.
 
+The GitHub repository also has a browser studio. From the repo root, run `node studio/serve.mjs`, press **Play the winter cue**, then **Brighten the second half**, and download the WAV. That preview uses this renderer. The studio is not part of the Agentverse source zip.
+
 Run the [standalone agent](https://github.com/s546126/MelodyTailor) locally to try both takes. The signed test below uses a local storage fixture. It does not require a live Agentverse account.
 
 ## Run the signed local test
@@ -21,7 +23,7 @@ python -m unittest -v
 python wire_demo.py --out received
 ```
 
-Choose a new output directory on each run. Compare the two WAVs around 0:10. Each is 20.0 seconds, 2,560,044 bytes, 32 kHz, two channels, 16-bit PCM. All samples before 0:10 must match, then the arrangement must change. The separate web studio can use a release tail and normalizes its full mix. Its samples are not the reference for this test.
+Choose a new output directory on each run. Compare the two WAVs around 0:10. Each is 20.0 seconds, 2,560,044 bytes, 32 kHz, two channels, 16-bit PCM. All samples before 0:10 must match, then the arrangement must change. The browser studio plays this same renderer, so those bytes are the preview as well.
 
 The acceptance runner creates fresh identities and signs messages and acknowledgements in both directions. It enters the Fetch SDK ASGI `/submit` handler in process, including signature verification and dispatch to the registered ACP callback. A local context connects the two sides. The real SDK storage client uses HTTP against a temporary loopback fixture that checks the granted identity's signed attestation. The test checks SHA-256, WAV size, denial to another identity, re-download, duplicate delivery, and simulated expiry. No mailbox registration, external audio upload, public address or keys are needed. Agentverse Storage, discovery and ASI:One rendering still need live acceptance.
 
@@ -78,4 +80,4 @@ Only a new signed, non-empty text turn qualifies. Control-only messages, unsuppo
 * Keep the current project. Record its public link, tester URL, version history, feedback given/received, linked changes and selected Power-Ups. Verify those again after any approved switch. Do not assume that feedback transfers. The event requires two reviews given, two received and one shipped improvement linked to feedback.
 * In Merry Shipmas, verify the Agentverse profile URL and resolved `agent1q…` address. Supply the direct ASI:One agent link, the one-line first prompt, a timed real interaction and the event counter. Check the challenge-specific form when accessible. Disclose the existing web studio and original phrase engine as the starting point.
 * The [Fetch submission instructions](https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit?usp=sharing) also ask for team details, a write-up, demo video, public repository, Agentverse profiles and an ASI:One shared conversation. The shared demo conversation and direct agent link serve different purposes. Confirm the correct region with the organizer before any submission.
-* The source allowlist consists of two README copies, the agent profile, Python runner, counter, local demos, tests, packaging script, dependency pins, ignore rules, Node composer and renderer, and the two original music engine files. No accounts, history, personal data, keys, user messages, recordings, or unrelated apps belong in it.
+* The Agentverse source zip allowlist consists of two README copies, the agent profile, Python runner, counter, local demos, tests, packaging script, dependency pins, ignore rules, Node composer and renderer, and the two original music engine files. The GitHub repository also contains `studio/` for the browser preview. No accounts, history, personal data, keys, user messages, recordings, or unrelated apps belong in either place.

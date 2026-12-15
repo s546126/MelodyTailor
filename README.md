@@ -5,7 +5,39 @@
 
 A video editor has a 20-second winter travel cut. The director likes the first two phrases but wants more lift after the cut. The agent chooses original phrases, arranges the transitions, and renders a stereo WAV. A follow-up can change just the second half. The conversation is the control surface.
 
-Run the [standalone agent](https://github.com/s546126/MelodyTailor) locally to try both takes. The signed test below uses a local storage fixture. It does not require a live Agentverse account.
+## Feature highlights
+
+* **One-click preview.** Press **Play the winter cue**. Phrase cards, a waveform, and audio appear together. The mix is generated in the browser. Nothing is uploaded.
+* **Guided tailor.** **Brighten the second half** keeps the opening and lifts the back half. Both takes stay available to replay and download.
+* **Plain-language control.** Scene chips, a length from 10 to 60 seconds, or one sentence in English or Chinese. A bad length or a song link keeps the current cue and says what to change.
+* **Playback that recovers.** The page unlocks audio on the click, falls back from Web Audio to an audio element, and offers the WAV when this browser cannot play it. Rapid scene changes keep the latest choice.
+
+## Try the studio
+
+From the repository root, with Node.js 22.12 or newer:
+
+```sh
+node studio/serve.mjs
+```
+
+Open the printed local address. `npm start` runs the same server.
+
+1. Press **Play the winter cue**. On a narrow screen the play, time, and download controls stay along the bottom. The phrase under the playhead is marked Now.
+2. Press **Brighten the second half**. Take 2 keeps the first 10 seconds. Choose **Take 1** in the list to hear the opening again.
+3. Press **Download take 2**. The file is a stereo 32 kHz, 16-bit PCM WAV.
+4. Enter `9` under Exact seconds. The current cue stays, and the page asks for one whole number from 10 to 60.
+5. Try Travel, Home, Ocean, or Night, or paste `30s Christmas road trip, warm intro, lively middle, fade out`.
+
+```sh
+npm test
+npm run build
+```
+
+`npm test` runs the composer tests and the studio state tests. `npm run build` checks that the default 20-second cue is 2,560,044 bytes and that a second-half edit leaves the opening PCM unchanged.
+
+The Agentverse source zip is only the agent bundle. This browser studio ships in the GitHub repository and is not part of that zip.
+
+Run the [standalone agent](https://github.com/s546126/MelodyTailor) locally to try both takes in the chat contract. The signed test below uses a local storage fixture. It does not require a live Agentverse account.
 
 ## Run the signed local test
 
@@ -21,7 +53,7 @@ python -m unittest -v
 python wire_demo.py --out received
 ```
 
-Choose a new output directory on each run. Compare the two WAVs around 0:10. Each is 20.0 seconds, 2,560,044 bytes, 32 kHz, two channels, 16-bit PCM. All samples before 0:10 must match, then the arrangement must change. The separate web studio can use a release tail and normalizes its full mix. Its samples are not the reference for this test.
+Choose a new output directory on each run. Compare the two WAVs around 0:10. Each is 20.0 seconds, 2,560,044 bytes, 32 kHz, two channels, 16-bit PCM. All samples before 0:10 must match, then the arrangement must change. The browser studio plays this same renderer, so those bytes are the preview as well.
 
 The acceptance runner creates fresh identities and signs messages and acknowledgements in both directions. It enters the Fetch SDK ASGI `/submit` handler in process, including signature verification and dispatch to the registered ACP callback. A local context connects the two sides. The real SDK storage client uses HTTP against a temporary loopback fixture that checks the granted identity's signed attestation. The test checks SHA-256, WAV size, denial to another identity, re-download, duplicate delivery, and simulated expiry. No mailbox registration, external audio upload, public address or keys are needed. Agentverse Storage, discovery and ASI:One rendering still need live acceptance.
 
@@ -78,4 +110,4 @@ Only a new signed, non-empty text turn qualifies. Control-only messages, unsuppo
 * Keep the current project. Record its public link, tester URL, version history, feedback given/received, linked changes and selected Power-Ups. Verify those again after any approved switch. Do not assume that feedback transfers. The event requires two reviews given, two received and one shipped improvement linked to feedback.
 * In Merry Shipmas, verify the Agentverse profile URL and resolved `agent1q…` address. Supply the direct ASI:One agent link, the one-line first prompt, a timed real interaction and the event counter. Check the challenge-specific form when accessible. Disclose the existing web studio and original phrase engine as the starting point.
 * The [Fetch submission instructions](https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit?usp=sharing) also ask for team details, a write-up, demo video, public repository, Agentverse profiles and an ASI:One shared conversation. The shared demo conversation and direct agent link serve different purposes. Confirm the correct region with the organizer before any submission.
-* The source allowlist consists of two README copies, the agent profile, Python runner, counter, local demos, tests, packaging script, dependency pins, ignore rules, Node composer and renderer, and the two original music engine files. No accounts, history, personal data, keys, user messages, recordings, or unrelated apps belong in it.
+* The Agentverse source zip allowlist consists of two README copies, the agent profile, Python runner, counter, local demos, tests, packaging script, dependency pins, ignore rules, Node composer and renderer, and the two original music engine files. The GitHub repository also contains `studio/` for the browser preview. No accounts, history, personal data, keys, user messages, recordings, or unrelated apps belong in either place.
